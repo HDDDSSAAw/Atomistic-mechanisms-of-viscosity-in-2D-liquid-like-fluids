@@ -1,0 +1,751 @@
+##########LJ simulate MD code##########
+
+
+##number density n=0.8
+
+variable        i    index  1  1.05 2   3   4   5   6   7   8  10  15  20
+label  loopa
+log log.lammps  append
+variable	rho equal  0.8
+variable      t          equal      ${i}*0.50568
+variable	rc equal   2.5
+variable       timestep       equal       0.002
+echo           screen                                   
+units               lj                                        
+dimension      2                                           
+boundary       p p p                                                            
+atom_style     atomic                                              
+pair_style      lj/cut ${rc}         
+lattice           hex            ${rho}
+region         mybox         block       -32  32 -16  16 -0.5 0.5  
+create_box     1             mybox                         
+create_atoms   1             box                                
+mass            * 1.0                                 
+pair_coeff      * * 1 1                                            
+neighbor       0.3           bin
+neigh_modify   every   1     delay   5   check         yes
+velocity        all create $t 97287
+
+fix                    11 all nve
+fix	        12 all langevin $t $t 0.1 498094  zero yes
+fix	        13 all enforce2d
+timestep     ${timestep}  
+run	        1000000
+unfix           11
+unfix           12
+unfix           13
+
+fix         21 all nve
+fix         22 all enforce2d
+timestep     ${timestep}  
+run	  800000
+unfix           21
+unfix           22
+
+fix   41       all         nve 
+fix   43       all         enforce2d      
+compute         myKE all ke/atom
+compute         myPE all pe/atom
+compute         myStress all stress/atom NULL virial
+compute         flux all heat/flux myKE myPE myStress  
+compute  perstress  all    stress/atom NULL pair
+compute  restress   all  reduce  sum  c_perstress[*]     
+compute myRDF  all     rdf   100
+compute myVACF all vacf 
+compute my_voronoi  all     voronoi/atom  neighbors yes
+compute myMSD all msd com yes  
+timestep       ${timestep}   
+thermo         10
+thermo_style   custom step temp ke pe  pxx pyy  pxy c_restress[1]   c_restress[2]  c_restress[4] c_flux[1] c_flux[2] 
+  
+fix   44       all        ave/time  1 100000000 100000000  c_myRDF[*] file gr_${i}.txt mode vector
+fix   45       all        ave/time  10    1    10   c_myMSD[*] file msd_${i}.txt mode scalar
+fix   49       all        ave/time  10    1    10   c_myVACF[*] file   VACF_${i}.txt mode scalar
+dump           1     all        custom   200  2dp_${i}.lammpstrj  id x y vx vy
+dump_modify    1     sort       id   
+run             200000000
+unfix              41
+unfix              43
+unfix              44
+unfix              45
+unfix              49
+undump         1
+
+fix   91       all         nve       
+fix   93       all         enforce2d       
+timestep      ${timestep}   
+dump 2 all local 10 Voronoi10_${i}.lammpstrj c_my_voronoi[*]
+dump_modify 2 sort 1
+run             10000
+unfix           91
+unfix           93
+undump         2
+clear          
+next           i
+jump          in.LJ2D     loopa
+
+
+##n=0.85 
+
+variable        i    index  1  1.05 2   3   4   5   6   7   8  10  15  20
+label  loopa
+log log.lammps  append
+variable	rho equal  0.8
+variable      t          equal      ${i}*0.76821
+variable	rc equal   2.5
+variable       timestep       equal       0.002
+echo           screen                                   
+units               lj                                        
+dimension      2                                           
+boundary       p p p                                                             
+atom_style     atomic                                              
+pair_style      lj/cut ${rc}         
+lattice           hex            ${rho}
+region         mybox         block       -32  32 -16  16 -0.5 0.5  
+create_box     1             mybox                         
+create_atoms   1             box                                
+mass            * 1.0                                 
+pair_coeff      * * 1 1                                            
+neighbor       0.3           bin
+neigh_modify   every   1     delay   5   check         yes
+velocity        all create $t 97287
+
+fix                    11 all nve
+fix	        12 all langevin $t $t 0.1 498094  zero yes
+fix	        13 all enforce2d
+timestep     ${timestep}  
+run	        1000000
+unfix           11
+unfix           12
+unfix           13
+
+fix         21 all nve
+fix         22 all enforce2d
+timestep     ${timestep}  
+run	  800000
+unfix           21
+unfix           22
+
+fix   41       all         nve 
+fix   43       all         enforce2d      
+compute         myKE all ke/atom
+compute         myPE all pe/atom
+compute         myStress all stress/atom NULL virial
+compute         flux all heat/flux myKE myPE myStress 
+compute  perstress  all    stress/atom NULL pair
+compute  restress   all  reduce  sum  c_perstress[*]     
+compute myRDF  all     rdf   100
+compute myVACF all vacf 
+compute my_voronoi  all     voronoi/atom  neighbors yes
+compute myMSD all msd com yes  
+timestep       ${timestep}   
+thermo         10
+thermo_style   custom step temp ke pe  pxx pyy  pxy c_restress[1]   c_restress[2]  c_restress[4] c_flux[1] c_flux[2] 
+  
+fix   44       all        ave/time  1 100000000 100000000  c_myRDF[*] file gr_${i}.txt mode vector
+fix   45       all        ave/time  10    1    10   c_myMSD[*] file msd_${i}.txt mode scalar
+fix   49       all        ave/time  10    1    10   c_myVACF[*] file   VACF_${i}.txt mode scalar
+dump           1     all        custom   200  2dp_${i}.lammpstrj  id x y vx vy
+dump_modify    1     sort       id   
+run             200000000
+unfix              41
+unfix              43
+unfix              44
+unfix              45
+unfix              49
+undump         1
+
+fix   91       all         nve       
+fix   93       all         enforce2d       
+timestep      ${timestep}   
+dump 2 all local 10 Voronoi10_${i}.lammpstrj c_my_voronoi[*]
+dump_modify 2 sort 1
+run             10000
+unfix           91
+unfix           93
+undump         2
+clear          
+next           i
+jump          in.LJ2D     loopa
+
+
+##n=0.9
+
+variable        i    index  1 1.05   2   3   4   5   6   7   8  10  15  20
+label  loopa
+log log.lammps  append
+variable	rho equal  0.9
+variable      t          equal      ${i}*1.2012
+variable	rc equal   2.5
+variable       timestep       equal       0.0005
+echo           screen                                   
+units               lj                                        
+dimension      2                                           
+boundary       p p p                                                            
+atom_style     atomic                                              
+pair_style      lj/cut ${rc}         
+lattice           hex            ${rho}
+region         mybox         block       -32  32 -16  16 -0.5 0.5  
+create_box     1             mybox                         
+create_atoms   1             box                                
+mass            * 1.0                                 
+pair_coeff      * * 1 1                                            
+neighbor       0.3           bin
+neigh_modify   every   1     delay   5   check         yes
+velocity        all create $t 97287
+
+fix                    11 all nve
+fix	        12 all langevin $t $t 0.1 498094  zero yes
+fix	        13 all enforce2d
+timestep     ${timestep}  
+run	        1000000
+unfix           11
+unfix           12
+unfix           13
+
+fix         21 all nve
+fix         22 all enforce2d
+timestep     ${timestep}  
+run	  800000
+unfix           21
+unfix           22
+
+fix   41       all         nve 
+fix   43       all         enforce2d      
+compute         myKE all ke/atom
+compute         myPE all pe/atom
+compute         myStress all stress/atom NULL virial
+compute         flux all heat/flux myKE myPE myStress  
+compute  perstress  all    stress/atom NULL pair
+compute  restress   all  reduce  sum  c_perstress[*]     
+compute myRDF  all     rdf   100
+compute my_voronoi  all     voronoi/atom  neighbors yes 
+timestep       ${timestep}   
+thermo         20
+thermo_style   custom step temp ke pe  pxx pyy  pxy c_restress[1]   c_restress[2]  c_restress[4] c_flux[1] c_flux[2] 
+  
+fix   44       all        ave/time  1 200000000 200000000  c_myRDF[*] file gr_${i}.txt mode vector
+dump           1     all        custom   400  2dp_${i}.lammpstrj  id x y vx vy
+dump_modify    1     sort       id   
+run             400000000
+unfix              41
+unfix              43
+unfix              44
+undump         1
+
+fix   91       all         nve       
+fix   93       all         enforce2d       
+timestep      ${timestep}   
+dump 2 all local 5 Voronoi5_${i}.lammpstrj c_my_voronoi[*]
+dump_modify 2 sort 1
+run             5000
+unfix           91
+unfix           93
+undump         2
+clear          
+next           i
+jump          in.LJ2D     loopa
+
+
+##n=0.95
+
+variable        i    index  1 1.05  2   3   4   5   6   7   8  10  15  20
+label  loopa
+log log.lammps  append
+variable	rho equal  0.95
+variable      t          equal      ${i}*1.92937
+variable	rc equal   2.5
+variable       timestep       equal       0.0005
+echo           screen                                   
+units               lj                                        
+dimension      2                                           
+boundary       p p p                                                          
+atom_style     atomic                                              
+pair_style      lj/cut ${rc}         
+lattice           hex            ${rho}
+region         mybox         block       -32  32 -16  16 -0.5 0.5  
+create_box     1             mybox                         
+create_atoms   1             box                                
+mass            * 1.0                                 
+pair_coeff      * * 1 1                                            
+neighbor       0.3           bin
+neigh_modify   every   1     delay   5   check         yes
+velocity        all create $t 97287
+
+fix                    11 all nve
+fix	        12 all langevin $t $t 0.1 498094  zero yes
+fix	        13 all enforce2d
+timestep     ${timestep}  
+run	        1000000
+unfix           11
+unfix           12
+unfix           13
+
+fix         21 all nve
+fix         22 all enforce2d
+timestep     ${timestep}  
+run	  800000
+unfix           21
+unfix           22
+
+fix   41       all         nve 
+fix   43       all         enforce2d      
+compute         myKE all ke/atom
+compute         myPE all pe/atom
+compute         myStress all stress/atom NULL virial
+compute         flux all heat/flux myKE myPE myStress 
+compute  perstress  all    stress/atom NULL pair
+compute  restress   all  reduce  sum  c_perstress[*]     
+compute myRDF  all     rdf   100
+compute my_voronoi  all     voronoi/atom  neighbors yes
+timestep       ${timestep}   
+thermo         20
+thermo_style   custom step temp ke pe  pxx pyy  pxy c_restress[1]   c_restress[2]  c_restress[4] c_flux[1] c_flux[2] 
+  
+fix   44       all        ave/time  1 200000000 200000000  c_myRDF[*] file gr_${i}.txt mode vector
+dump           1     all        custom   400  2dp_${i}.lammpstrj  id x y vx vy
+dump_modify    1     sort       id   
+run             400000000
+unfix              41
+unfix              43
+unfix              44
+undump         1
+
+fix   91       all         nve       
+fix   93       all         enforce2d       
+timestep      ${timestep}   
+dump 2 all local 5 Voronoi5_${i}.lammpstrj c_my_voronoi[*]
+dump_modify 2 sort 1
+run             5000
+unfix           91
+unfix           93
+undump         2
+clear          
+next           i
+jump          in.LJ2D     loopa
+
+
+## n=1
+
+variable        i    index  1 1.05  2   3   4   5   6   7   8  10  15  20
+label  loopa
+log log.lammps  append
+variable	rho equal  0.95
+variable      t          equal      ${i}*2.81
+variable	rc equal   2.5
+variable       timestep       equal       0.0001
+echo           screen                                   
+units               lj                                        
+dimension      2                                           
+boundary       p p p                                                             
+atom_style     atomic                                              
+pair_style      lj/cut ${rc}         
+lattice           hex            ${rho}
+region         mybox         block       -32  32 -16  16 -0.5 0.5  
+create_box     1             mybox                         
+create_atoms   1             box                                
+mass            * 1.0                                 
+pair_coeff      * * 1 1                                            
+neighbor       0.3           bin
+neigh_modify   every   1     delay   5   check         yes
+velocity        all create $t 97287
+
+fix                    11 all nve
+fix	        12 all langevin $t $t 0.1 498094  zero yes
+fix	        13 all enforce2d
+timestep     ${timestep}  
+run	        1000000
+unfix           11
+unfix           12
+unfix           13
+
+fix         21 all nve
+fix         22 all enforce2d
+timestep     ${timestep}  
+run	  800000
+unfix           21
+unfix           22
+
+fix   41       all         nve 
+fix   43       all         enforce2d      
+compute         myKE all ke/atom
+compute         myPE all pe/atom
+compute         myStress all stress/atom NULL virial
+compute         flux all heat/flux myKE myPE myStress  
+compute  perstress  all    stress/atom NULL pair
+compute  restress   all  reduce  sum  c_perstress[*]     
+compute myRDF  all     rdf   100
+compute my_voronoi  all     voronoi/atom  neighbors yes
+timestep       ${timestep}   
+thermo         20
+thermo_style   custom step temp ke pe  pxx pyy  pxy c_restress[1]   c_restress[2]  c_restress[4] c_flux[1] c_flux[2] 
+  
+fix   44       all        ave/time  1 200000000 200000000  c_myRDF[*] file gr_${i}.txt mode vector
+dump           1     all        custom   400  2dp_${i}.lammpstrj  id x y vx vy
+dump_modify    1     sort       id   
+run             400000000
+unfix              41
+unfix              43
+unfix              44
+undump         1
+
+fix   91       all         nve       
+fix   93       all         enforce2d       
+timestep      ${timestep}   
+dump 2 all local 5 Voronoi5_${i}.lammpstrj c_my_voronoi[*]
+dump_modify 2 sort 1
+run             5000
+unfix           91
+unfix           93
+undump         2
+clear          
+next           i
+jump          in.LJ2D     loopa
+
+
+
+
+##########Yukawa simlate MD code##########
+
+
+##kappa=0.5
+
+variable        i    index      0.1  0.2  0.3  0.4  0.5  0.6  0.7  0.8  0.9  0.95 0.98 
+label  loopa
+log log.lammps  append
+variable       kappa          equal              0.5
+variable       Temperature          equal      1/(${i}*(131/(1-0.388*${kappa}*${kappa}+0.138*${kappa}*${kappa}*${kappa}-0.0138*${kappa}*${kappa}*${kappa}*${kappa})))
+variable       V_Temper       equal        0.005
+variable       timestep       equal          0.005
+variable       time_interval  equal         20 
+echo           screen                                   
+units               lj                                        
+dimension      2                                           
+boundary       p p p                                                           
+atom_style     atomic                                              
+pair_style      yukawa        ${kappa}      22             
+lattice           hex             0.31831
+region         mybox         block       -32  32 -16  16 -0.5 0.5  
+create_box     1             mybox                         
+create_atoms   1             box                                
+mass           1                 1.0                                   
+pair_coeff     *             *           1.0                                              
+neighbor       0.3           bin
+neigh_modify   every   1     delay   10   check         yes
+velocity       all           create      ${V_Temper}   49284  dist   gaussian
+
+fix   11       all         nve
+fix   12       all         langevin      ${V_Temper}   ${Temperature}   22.6322   52414  zero yes 
+fix   13       all         enforce2d         
+timestep     ${timestep}   
+run            1000000
+unfix           11
+unfix           12
+unfix           13
+
+fix   71       all         nve
+fix   72       all         langevin       ${Temperature}    ${Temperature}   22.6322   85534  zero yes       
+fix   73       all         enforce2d   
+timestep     ${timestep}   
+run             200000
+unfix           71
+unfix           72
+unfix           73
+
+
+fix   91       all         nve   
+fix   92       all         enforce2d   
+timestep     ${timestep}  
+run             100000 
+unfix           91
+unfix           92
+
+fix   31       all         nve   
+fix   32       all         enforce2d   
+timestep     ${timestep}   
+thermo         10
+thermo_style   custom step temp ke pe  pxx pyy  pxy
+run             100000000
+unfix           31
+unfix           32
+
+fix   41       all         nve
+fix   42        all         enforce2d   
+compute my_voronoi  all     voronoi/atom  neighbors yes
+timestep       ${timestep}   
+dump        1    all    custom   200  2dp200_${i}.lammpstrj  id x y
+dump_modify    1     sort       id   
+dump 2 all local  200 Voronoi200_${i}.lammpstrj c_my_voronoi[*]
+dump_modify 2 sort 1
+run             2000000
+undump         1
+undump         2
+unfix              41
+unfix              42
+clear          
+next                i
+jump          in.2dplasma     loopa
+
+
+##kappa=1
+
+variable        i    index      0.1  0.2  0.3  0.4  0.5  0.6  0.7  0.8  0.9  0.95 0.98 
+label  loopa
+log log.lammps  append
+variable       kappa          equal             1
+variable       Temperature          equal      1/(${i}*(131/(1-0.388*${kappa}*${kappa}+0.138*${kappa}*${kappa}*${kappa}-0.0138*${kappa}*${kappa}*${kappa}*${kappa})))
+variable       V_Temper       equal        0.005
+variable       timestep       equal          0.005
+variable       time_interval  equal         20 
+echo           screen                                   
+units               lj                                        
+dimension      2                                           
+boundary       p p p                                                              
+atom_style     atomic                                              
+pair_style      yukawa        ${kappa}      22             
+lattice           hex             0.31831
+region         mybox         block       -32  32 -16  16 -0.5 0.5  
+create_box     1             mybox                         
+create_atoms   1             box                                
+mass           1                 1.0                                   
+pair_coeff     *             *           1.0                                              
+neighbor       0.3           bin
+neigh_modify   every   1     delay   10   check         yes
+velocity       all           create      ${V_Temper}   49284  dist   gaussian
+
+fix   11       all         nve
+fix   12       all         langevin      ${V_Temper}   ${Temperature}   22.6322   52414  zero yes 
+fix   13       all         enforce2d         
+timestep     ${timestep}   
+run            1000000
+unfix           11
+unfix           12
+unfix           13
+
+fix   71       all         nve
+fix   72       all         langevin       ${Temperature}    ${Temperature}   22.6322   85534  zero yes       
+fix   73       all         enforce2d   
+timestep     ${timestep}   
+run             200000
+unfix           71
+unfix           72
+unfix           73
+
+fix   91       all         nve   
+fix   92       all         enforce2d   
+timestep     ${timestep}  
+run             100000 
+unfix           91
+unfix           92
+
+fix   31       all         nve   
+fix   32       all         enforce2d   
+timestep     ${timestep}   
+thermo         10
+thermo_style   custom step temp ke pe  pxx pyy  pxy
+run             100000000
+unfix           31
+unfix           32
+
+fix   41       all         nve
+fix   42        all         enforce2d   
+compute my_voronoi  all     voronoi/atom  neighbors yes
+timestep       ${timestep}   
+dump        1    all    custom   200  2dp200_${i}.lammpstrj  id x y
+dump_modify    1     sort       id   
+dump 2 all local  200 Voronoi200_${i}.lammpstrj c_my_voronoi[*]
+dump_modify 2 sort 1
+run             2000000
+undump         1
+undump         2
+unfix              41
+unfix              42
+clear          
+next                i
+jump          in.2dplasma     loopa
+
+
+##kappa=2
+
+variable        i    index      0.1  0.2  0.3  0.4  0.5  0.6  0.7  0.8  0.9  0.95 0.98 
+label  loopa
+log log.lammps  append
+variable       kappa          equal              2
+variable       Temperature          equal      1/(${i}*(131/(1-0.388*${kappa}*${kappa}+0.138*${kappa}*${kappa}*${kappa}-0.0138*${kappa}*${kappa}*${kappa}*${kappa})))
+variable       V_Temper       equal        0.005
+variable       timestep       equal          0.005
+variable       time_interval  equal         20 
+echo           screen                                   
+units               lj                                        
+dimension      2                                           
+boundary       p p p                                                             
+atom_style     atomic                                              
+pair_style      yukawa        ${kappa}      22             
+lattice           hex             0.31831
+region         mybox         block       -32  32 -16  16 -0.5 0.5  
+create_box     1             mybox                         
+create_atoms   1             box                                
+mass           1                 1.0                                   
+pair_coeff     *             *           1.0                                              
+neighbor       0.3           bin
+neigh_modify   every   1     delay   10   check         yes
+velocity       all           create      ${V_Temper}   49284  dist   gaussian
+
+fix   11       all         nve
+fix   12       all         langevin      ${V_Temper}   ${Temperature}   22.6322   52414  zero yes 
+fix   13       all         enforce2d         
+timestep     ${timestep}   
+run            1000000
+unfix           11
+unfix           12
+unfix           13
+
+fix   71       all         nve
+fix   72       all         langevin       ${Temperature}    ${Temperature}   22.6322   85534  zero yes       
+fix   73       all         enforce2d   
+timestep     ${timestep}   
+run             200000
+unfix           71
+unfix           72
+unfix           73
+
+fix   91       all         nve   
+fix   92       all         enforce2d   
+timestep     ${timestep}  
+run             100000 
+unfix           91
+unfix           92
+
+fix   31       all         nve   
+fix   32       all         enforce2d   
+timestep     ${timestep}   
+thermo         10
+thermo_style   custom step temp ke pe  pxx pyy  pxy
+run             100000000
+unfix           31
+unfix           32
+
+fix   41       all         nve
+fix   42        all         enforce2d   
+compute my_voronoi  all     voronoi/atom  neighbors yes
+timestep       ${timestep}   
+dump        1    all    custom   200  2dp200_${i}.lammpstrj  id x y
+dump_modify    1     sort       id   
+dump 2 all local  200 Voronoi200_${i}.lammpstrj c_my_voronoi[*]
+dump_modify 2 sort 1
+run             2000000
+undump         1
+undump         2
+unfix              41
+unfix              42
+clear          
+next                i
+jump          in.2dplasma     loopa
+
+
+
+
+##########OCP simulate MD code##########
+
+
+variable        i    index       0.1  0.2  0.3  0.4  0.5  0.6  0.7  0.8  0.9
+label  loopa
+log log.lammps  append
+variable       Temperature          equal      1/(${i}*(137))
+variable       V_Temper       equal        0.05
+variable       timestep       equal          0.005
+echo           screen                                   
+units               lj                                        
+dimension      2                                          
+boundary       p p p                                                           
+atom_style     charge     
+dielectric 1.0                                  
+lattice           hex             0.31831
+region         mybox         block       -32  32 -16  16 -0.5 0.5  
+create_box     1             mybox                         
+create_atoms   1             box 
+#create_atoms  1 random 4096 13487 NULL charge 1.0                            
+mass           1                 1.0   
+set          type 1  charge   1.0
+pair_style coul/dsf 0.2 10.0
+pair_coeff * *                                                     
+neighbor       0.3           bin
+neigh_modify   every   1     delay   5   check         yes
+velocity       all           create      ${V_Temper}   49284  dist   gaussian
+
+fix   11       all         nve
+fix   12       all         langevin      ${V_Temper}   ${Temperature}   22.6322   52414  zero yes 
+fix   13       all         enforce2d         
+timestep     ${timestep}   
+run            500000
+unfix           11
+unfix           12
+unfix           13
+
+fix   71       all         nve
+fix   72       all         langevin       ${Temperature}    ${Temperature}   22.6322   85534  zero yes       
+fix   73       all         enforce2d   
+timestep     ${timestep}   
+run             200000
+unfix           71
+unfix           72
+unfix           73
+
+fix   31       all         nve   
+fix   32       all         enforce2d   
+timestep     ${timestep}   
+run             500000
+unfix           31
+unfix           32
+
+fix   41       all         nve
+fix   42        all         enforce2d   
+compute         myKE all ke/atom
+compute         myPE all pe/atom
+compute         myStress all stress/atom NULL virial
+compute         flux all heat/flux myKE myPE myStress 
+compute  perstress  all    stress/atom NULL pair
+compute  restress   all  reduce  sum  c_perstress[*]     
+compute myRDF  all     rdf   500   
+compute myVACF all vacf 
+compute my_voronoi  all     voronoi/atom  neighbors yes
+compute myMSD all msd com yes  
+timestep       ${timestep}   
+thermo         10
+thermo_style   custom step temp ke pe  pxx pyy  pxy   c_restress[1]   c_restress[2]  c_restress[4] c_flux[1] c_flux[2]
+  
+fix   44       all        ave/time  1  10000000 10000000  c_myRDF[*] file gr_${i}.txt mode vector
+fix   45       all        ave/time  10    1    10   c_myMSD[*] file msd_${i}.txt mode scalar
+fix   49       all        ave/time  10    1    10   c_myVACF[*] file   VACF_${i}.txt mode scalar
+dump           1     all        custom   200  2dp_${i}.lammpstrj  id x y vx vy fx fy
+dump_modify    1     sort       id   
+run             20000000
+undump         1
+unfix              41
+unfix              42
+unfix              44
+unfix              45
+unfix              49
+
+fix   91       all         nve         
+fix   92        all         enforce2d      
+timestep      ${timestep}   
+dump 2 all local 100 Voronoi100_${i}.lammpstrj c_my_voronoi[*]
+dump_modify 2 sort 1
+run             10000
+unfix           91
+unfix           92
+undump         2
+
+fix   21       all         nve  
+fix   22        all         enforce2d          
+timestep      ${timestep}   
+dump 3 all local 10 Voronoi10_${i}.lammpstrj c_my_voronoi[*]
+dump_modify 3 sort 1
+run             1000
+unfix           21
+unfix           22
+undump         3
+clear          
+next                i
+jump          in.KL     loopa
